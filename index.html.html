@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Navidad Mágica ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Great+Vibes&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+       [class*="gift"], [id*="gift"], #particleTree {
+  opacity: 1 ;
+  visibility: visible ;
+}
+ /* Variables y estilos base */
+        :root {
+            --gold: #f5d07a;
+            --gold-bright: #ffe8a3;
+            --pine-dark: #0f3a2e;
+            --pine-mid: #1b5c48;
+            --pine-light: #2a7f64;
+            --ruby: #b8293d;
+            --cream: #fdf6e7;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at bottom, #16243d 0%, #09101f 55%, #04070f 100%);
+            color: var(--cream);
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Canvas de nieve en el fondo */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Estrellas parpadeando */
+        .star-twinkle {
+            animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* --- ANIMACIONES DE APARICIÓN DEL ÁRBOL --- */
+        .tree-part {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            transform: scaleY(0.2) translateY(18px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tree-part.show {
+            opacity: 1;
+            transform: scaleY(1) translateY(0);
+        }
+
+        .tree-star {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center center;
+            transform: scale(0) rotate(-45deg);
+            transition: opacity 1s ease, transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 0 12px #ffe8a3) drop-shadow(0 0 28px #f5b942);
+        }
+        .tree-star.show {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+            animation: starPulse 2.8s ease-in-out infinite alternate 1s;
+        }
+        @keyframes starPulse {
+            0% { filter: drop-shadow(0 0 10px #ffe8a3) drop-shadow(0 0 20px #f5b942); transform: scale(1); }
+            100% { filter: drop-shadow(0 0 18px #fff5cc) drop-shadow(0 0 38px #f5b942); transform: scale(1.1); }
+        }
+
+        .tree-light {
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        .tree-light.show {
+            opacity: 1;
+            animation: lightGlow var(--glow-dur, 2s) ease-in-out infinite alternate;
+            animation-delay: var(--glow-delay, 0s);
+        }
+        @keyframes lightGlow {
+            0% { opacity: 0.45; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1.18); }
+        }
+        /* --- REGALOS INTERACTIVOS --- */
+        .gift-node {
+            opacity: 0;
+            transform: translateY(25px) scale(0.5);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            pointer-events: none;
+        }
+        .gift-node.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .gift-node:hover {
+            transform: translateY(-6px) scale(1.08);
+            filter: drop-shadow(0 0 16px rgba(245, 208, 122, 0.65));
+        }
+        .gift-node.opened {
+            filter: drop-shadow(0 0 10px rgba(255, 232, 163, 0.45));
+        }
+
+        /* Sacudida del regalo en el modal */
+        @keyframes giftShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            15% { transform: rotate(-6deg) scale(1.04); }
+            30% { transform: rotate(6deg) scale(1.06); }
+            45% { transform: rotate(-4deg) scale(1.04); }
+            60% { transform: rotate(4deg) scale(1.02); }
+            75% { transform: rotate(-2deg) scale(1); }
+        }
+        .animate-gift-shake {
+            animation: giftShake 0.7s ease-in-out;
+        }
+        .animate-gift-idle {
+            animation: giftIdle 2.6s ease-in-out infinite;
+        }
+        @keyframes giftIdle {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1.5deg); }
+        }
+
+        /* Tapa volando al abrir */
+        .gift-lid {
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+            transform-origin: center bottom;
+        }
+        .gift-box-opening .gift-lid {
+            transform: translateY(-130px) rotate(-22deg) scale(0.85);
+            opacity: 0;
+        }
+        .gift-box-opening .gift-base {
+            transform: scale(0.92);
+            opacity: 0;
+            transition: transform 0.6s ease 0.25s, opacity 0.6s ease 0.25s;
+        }
+
+        /* --- SOBRE Y CARTA INTERACTIVA --- */
+        .envelope-wrapper {
+            perspective: 1000px;
+        }
+        .envelope {
+            position: relative;
+            width: 280px;
+            height: 185px;
+            background: #f3e5cc;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            margin: 0 auto;
+        }
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 100px solid #e6d1ae;
+            transform-origin: top;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4;
+        }
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid #ebd9ba;
+            border-right: 140px solid #e5d0ad;
+            border-bottom: 100px solid #f0e0c4;
+            border-top: 85px solid transparent;
+            border-radius: 0 0 12px 12px;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .envelope-seal {
+            position: absolute;
+            top: 78px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 44px;
+            height: 44px;
+            background: radial-gradient(circle at 30% 30%, #e0485c, #991a2c);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .envelope.open .envelope-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.5);
+            pointer-events: none;
+        }
+        .letter-paper {
+            transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* --- CUPONES DE AMOR --- */
+        .coupon-card {
+            background: linear-gradient(135deg, #fff8eb 0%, #f5e6cb 100%);
+            color: #3d2224;
+            border: 2px dashed #c89d4e;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .coupon-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(245, 208, 122, 0.35);
+        }
+        .coupon-card.redeemed {
+            background: linear-gradient(135deg, #1b5c48 0%, #0f3a2e 100%);
+            color: #fdf6e7;
+            border-color: #f5d07a;
+        }
+
+        /* Animación suave para el ramo de lirios */
+        .lily-sway {
+            animation: lilySway 4.5s ease-in-out infinite alternate;
+            transform-origin: center bottom;
+        }
+        @keyframes lilySway {
+            0% { transform: rotate(-1.5deg); }
+            100% { transform: rotate(1.5deg); }
+        }
+
+        /* Modal glassmorphism */
+        .modal-backdrop {
+            background: rgba(5, 10, 22, 0.82);
+            backdrop-filter: blur(8px);
+        }
+        .modal-card {
+            background: linear-gradient(160deg, rgba(22, 34, 61, 0.96) 0%, rgba(11, 19, 36, 0.98) 100%);
+            border: 1px solid rgba(245, 208, 122, 0.35);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(245, 208, 122, 0.12);
+        }
+    </style>
+</head>
+<!-- Banner de celebración + Botón de música + Lógica de desbloqueo -->
+<div id="unlockBanner" style="display:none; position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:50; width:90%; max-width:460px; padding:14px 18px; border-radius:16px; background:rgba(28, 36, 58, 0.92); border:1px solid rgba(255,215,140,0.55); box-shadow:0 10px 30px rgba(0,0,0,0.45); color:#fff3d6; text-align:center; backdrop-filter:blur(6px);">
+  <strong style="display:block; font-size:17px; margin-bottom:4px;">Feliz navidad mi amor, pasala bien abriendo estos regalitos!!</strong>
+  <span style="font-size:14px; opacity:0.95;">Ya es navidad mi amor, ahora si abre tus pequeños regalos.</span>
+</div>
+
+<button id="musicBtn" type="button" style="position:fixed; right:14px; bottom:14px; z-index:50; padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,0.22); background:rgba(15,23,42,0.88); color:#ffe9c8; font-size:13px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.35);">
+  🎵 Música suave: OFF
+</button>
+
+<script>
+(() => {
+  const UNLOCK_TIME = new Date('2026-12-25T00:00:00-05:00').getTime();
+  let audioCtx = null;
+  let musicOn = false;
+  let chimeTimer = null;
+  let unlockedShown = false;
+
+  // Acorde suave tipo caja de música / campana tenue
+  function playSoftChime(notes = [523.25, 659.25, 783.99, 1046.5]) {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+
+    const now = audioCtx.currentTime;
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.16);
+
+      gain.gain.setValueAtTime(0.0001, now + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.035, now + i * 0.16 + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 1.8);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.16);
+      osc.stop(now + i * 0.16 + 1.9);
+    });
+  }
+
+  const musicBtn = document.getElementById('musicBtn');
+  if (musicBtn) {
+    musicBtn.addEventListener('click', () => {
+      musicOn = !musicOn;
+      musicBtn.textContent = musicOn ? '🎵 Música suave: ON' : '🎵 Música suave: OFF';
+
+      if (musicOn) {
+        playSoftChime([523.25, 659.25, 783.99]);
+        chimeTimer = setInterval(() => {
+          playSoftChime([587.33, 783.99, 987.77]);
+        }, 5200);
+      } else {
+        clearInterval(chimeTimer);
+        chimeTimer = null;
+      }
+    });
+  }
+
+  function showUnlockCelebration() {
+    if (unlockedShown) return;
+    unlockedShown = true;
+
+    const banner = document.getElementById('unlockBanner');
+    if (banner) {
+      banner.style.display = 'block';
+      // Permite cerrar el banner con un toque si tapa algo
+      banner.onclick = () => { banner.style.display = 'none'; };
+    }
+
+    if (musicOn || (audioCtx && audioCtx.state === 'running')) {
+      playSoftChime([523.25, 659.25, 783.99, 1046.5]);
+    }
+  }
+
+  // Revisa cada segundo sin tocar el resto de tu código
+  function checkUnlock() {
+    if (Date.now() >= UNLOCK_TIME) {
+      showUnlockCelebration();
+      clearInterval(unlockWatcher);
+    }
+  }
+
+  const unlockWatcher = setInterval(checkUnlock, 1000);
+  checkUnlock();
+})();
+</script>
+<body class="relative flex flex-col items-center justify-between selection:bg-amber-300/30">
+
+    <!-- Canvas de nieve de fondo -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Estrellas decorativas generadas por JS -->
+    <div id="starsContainer" class="fixed inset-0 pointer-events-none z-0"></div>
+
+ 
+    <!-- Encabezado y Cuenta Regresiva -->
+    <header class="relative z-10 w-full max-w-4xl mx-auto px-4 pt-8 pb-2 text-center">
+        <p class="text-amber-300/90 uppercase tracking-[0.28em] text-[10px] sm:text-xs font-medium mb-1">
+            Una sorpresa especial bajo las estrellas
+        </p>
+        <h1 class="font-script text-4xl sm:text-6xl text-amber-100 drop-shadow-[0_2px_12px_rgba(245,208,122,0.45)] mb-3">
+            Nuestra Navidad Mágica
+        </h1>
+
+        <!-- Contador hacia el 25 de diciembre de 2026 a las 00:00 -->
+        <div id="countdownBox" class="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-4 px-5 py-2.5 rounded-2xl bg-slate-900/55 border border-amber-300/25 backdrop-blur-md shadow-lg">
+            <div class="text-center min-w-[46px]">
+                <span id="cdDays" class="block font-serif-elegant text-xl sm:text-2xl font-bold text-amber-200">00</span>
+                <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-300">Días</span>
+            </div>
+            <span class="text-amber-300/60 font-serif-elegant text-xl">:</span>
+            <div class="text-center min-w-[46px]">
+                <span id="cdHours" class="block font-serif-elegant text-xl sm:text-2xl font-bold text-amber-200">00</span>
+                <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-300">Horas</span>
+            </div>
+            <span class="text-amber-300/60 font-serif-elegant text-xl">:</span>
+            <div class="text-center min-w-[46px]">
+                <span id="cdMinutes" class="block font-serif-elegant text-xl sm:text-2xl font-bold text-amber-200">00</span>
+                <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-300">Min</span>
+            </div>
+            <span class="text-amber-300/60 font-serif-elegant text-xl">:</span>
+            <div class="text-center min-w-[46px]">
+                <span id="cdSeconds" class="block font-serif-elegant text-xl sm:text-2xl font-bold text-amber-200">00</span>
+                <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-300">Seg</span>
+            </div>
+        </div>
+
+        <p id="statusSubtitle" class="mt-2.5 text-xs sm:text-sm text-amber-100/75 font-Espera alight">
+            Espera que sea navidad y puedas disfrutar de tus regalitos mi amor.
+        </p>
+    </header>
+
+    <!-- Escenario principal: Árbol de Navidad SVG + 5 Regalos -->
+    <main class="relative z-10 flex-1 w-full max-w-3xl mx-auto flex flex-col items-center justify-end px-2 pb-6">
+        <div class="relative w-full max-w-[460px] mx-auto select-none">
+            <!-- Resplandor detrás del árbol -->
+            <div class="absolute inset-0 top-10 rounded-full bg-amber-300/10 blur-3xl pointer-events-none"></div>
+
+            <!-- Contenedor del Árbol SVG -->
+            <div class="tree-wrapper">
+                <svg id="christmasTree" viewBox="0 0 420 500" class="w-full h-auto drop-shadow-[0_12px_30px_rgba(0,0,0,0.55)]">
+                    <defs>
+                        <linearGradient id="pineGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#2b8467"/>
+                            <stop offset="55%" stop-color="#17523f"/>
+                            <stop offset="100%" stop-color="#0c2f24"/>
+                        </linearGradient>
+                        <linearGradient id="pineGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#339475"/>
+                            <stop offset="50%" stop-color="#1d614b"/>
+                            <stop offset="100%" stop-color="#0e382b"/>
+                        </linearGradient>
+                        <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#3b2314"/>
+                            <stop offset="45%" stop-color="#6b4226"/>
+                            <stop offset="100%" stop-color="#2d190d"/>
+                        </linearGradient>
+                        <radialGradient id="goldStar" cx="50%" cy="40%" r="60%">
+                            <stop offset="0%" stop-color="#fff8d6"/>
+                            <stop offset="55%" stop-color="#f7c95c"/>
+                            <stop offset="100%" stop-color="#d49424"/>
+                        </radialGradient>
+                    </defs>
+
+
+                <!-- Base de nieve en el suelo -->
+                <ellipse id="tree-snow-base" class="tree-part" cx="210" cy="458" rx="175" ry="26" fill="rgba(235, 244, 255, 0.16)"/>
+                <ellipse id="tree-snow-mid" class="tree-part" cx="210" cy="455" rx="130" ry="18" fill="rgba(240, 248, 255, 0.24)"/>
+
+                <!-- Tronco -->
+                <rect id="tree-trunk" class="tree-part" x="186" y="395" width="48" height="62" rx="6" fill="url(#trunkGrad)"/>
+
+                <!-- Capa 1 (Inferior) -->
+                <path id="tree-layer-1" class="tree-part" d="M210 265 L60 408 Q105 422 145 405 Q178 424 210 412 Q242 424 275 405 Q315 422 360 408 Z" fill="url(#pineGrad1)"/>
+
+                <!-- Capa 2 -->
+                <path id="tree-layer-2" class="tree-part" d="M210 205 L85 335 Q125 348 160 332 Q185 348 210 338 Q235 348 260 332 Q295 348 335 335 Z" fill="url(#pineGrad2)"/>
+
+                <!-- Capa 3 -->
+                <path id="tree-layer-3" class="tree-part" d="M210 145 L112 262 Q148 274 176 260 Q193 272 210 265 Q227 272 244 260 Q272 274 308 262 Z" fill="url(#pineGrad1)"/>
+
+                <!-- Capa 4 (Superior) -->
+                <path id="tree-layer-4" class="tree-part" d="M210 82 L138 192 Q168 202 189 190 Q200 198 210 194 Q220 198 231 190 Q252 202 282 192 Z" fill="url(#pineGrad2)"/>
+
+                <!-- Guirnaldas doradas -->
+                <path id="garland-1" class="tree-part" d="M100 375 Q175 408 250 372 Q295 352 325 362" fill="none" stroke="#f5d07a" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>
+                <path id="garland-2" class="tree-part" d="M118 300 Q195 332 298 292" fill="none" stroke="#f5d07a" stroke-width="2.6" stroke-dasharray="2 5" stroke-linecap="round"/>
+                <path id="garland-3" class="tree-part" d="M138 230 Q200 256 278 220" fill="none" stroke="#f5d07a" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round"/>
+                <path id="garland-4" class="tree-part" d="M162 162 Q208 182 256 154" fill="none" stroke="#f5d07a" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>
+
+                <!-- Grupo de luces navideñas (se llenan desde JS) -->
+                <g id="treeLightsGroup"></g>
+
+                <!-- Estrella dorada en la punta -->
+                <g id="tree-star" class="tree-star">
+                    <polygon points="210,32 221,60 251,62 228,81 235,110 210,94 185,110 192,81 169,62 199,60" fill="url(#goldStar)"/>
+                    <circle cx="210" cy="73" r="6" fill="#fffdf2" opacity="0.85"/>
+                </g>
+
+                <!-- Regalos interactivos colocados sobre/bajo el árbol (5 regalos) -->
+                <!-- Regalo 1: Ramo de Lirios (Rojo/Dorado) -->
+                <g id="gift-node-1" class="gift-node" data-gift-id="1" transform="translate(88, 392)">
+                    <rect x="200" y="434" width="54" height="44" rx="5" fill="#b8293d"/>
+                    <rect x="222" y="434" width="10" height="44" fill="#f5d07a"/>
+                    <rect x="196" y="426" width="62" height="12" rx="4" fill="#d1364c"/>
+                    <rect x="222" y="426" width="10" height="12" fill="#ffe399"/>
+                    <path d="M227 426 C218 410, 206 416, 222 426 M227 426 C236 410, 248 416, 232 426" fill="#f5d07a"/>
+                    <circle cx="248" cy="444" r="10" fill="#0f172a" stroke="#f5d07a" stroke-width="1.5"/>
+                    <text x="248" y="448" text-anchor="middle" fill="#ffe8a3" font-size="11" font-weight="bold">1</text>
+                </g>
+
+                <!-- Regalo 2: Carta Interactiva (Crema/Rojo) -->
+                <g id="gift-node-2" class="gift-node" data-gift-id="2" transform="translate(274, 390)">
+                    <rect x="280" y="434" width="58" height="46" rx="5" fill="#f3e5cc"/>
+                    <rect x="302" y="434" width="10" height="46" fill="#b8293d"/>
+                    <rect x="276" y="426" width="66" height="12" rx="4" fill="#fff5e4"/>
+                    <rect x="302" y="426" width="10" height="12" fill="#d63b50"/>
+                    <path d="M307 426 C298 410, 286 416, 302 426 M307 426 C316 410, 328 416, 312 426" fill="#b8293d"/>
+                    <circle cx="332" cy="444" r="10" fill="#0f172a" stroke="#f5d07a" stroke-width="1.5"/>
+                    <text x="332" y="448" text-anchor="middle" fill="#ffe8a3" font-size="11" font-weight="bold">2</text>
+                </g>
+
+                <!-- Regalo 3: Fuegos Artificiales (Azul Real/Dorado) -->
+                <g id="gift-node-3" class="gift-node" data-gift-id="3" transform="translate(180, 405)">
+                    <rect x="120" y="430" width="62" height="48" rx="6" fill="#1e3a8a"/>
+                    <rect x="146" y="430" width="10" height="48" fill="#f5d07a"/>
+                    <rect x="116" y="421" width="70" height="13" rx="4" fill="#2952b8"/>
+                    <rect x="146" y="421" width="10" height="13" fill="#ffe8a3"/>
+                    <path d="M151 421 C140 409, 126 415, 145 421 M151 421 C162 409, 176 415, 157 421" fill="#f5d07a"/>
+                    <circle cx="172" cy="430" r="10" fill="#0f172a" stroke="#f5d07a" stroke-width="1.5"/>
+                    <text x="172" y="434" text-anchor="middle" fill="#ffe8a3" font-size="11" font-weight="bold">3</text>
+                </g>
+
+                <!-- Regalo 4: Cupones de Amor (Rosa/Dorado - en las ramas) -->
+                <g id="gift-node-4" class="gift-node" data-gift-id="4" transform="translate(128, 304)">
+                    <rect x="360" y="430" width="42" height="34" rx="4" fill="#db5c78"/>
+                    <rect x="377" y="430" width="8" height="34" fill="#ffe8a3"/>
+                    <rect x="357" y="421" width="48" height="9" rx="3" fill="#ec728d"/>
+                    <rect x="377" y="421" width="8" height="9" fill="#fff2cc"/>
+                    <path d="M381 421 C368 409, 354 415, 368 421 M381 421 C394 409, 408 415, 394 421" fill="#ffe8a3"/>
+                    <circle cx="398" cy="430" r="9" fill="#0f172a" stroke="#f5d07a" stroke-width="1.5"/>
+                    <text x="398" y="434" text-anchor="middle" fill="#ffe8a3" font-size="10" font-weight="bold">4</text>
+                </g>
+
+                <!-- Regalo 5: Constelación y Promesa (Esmeralda/Dorado - en las ramas) -->
+                <g id="gift-node-5" class="gift-node" data-gift-id="5" transform="translate(248, 250)">
+                    <rect x="60" y="430" width="42" height="34" rx="4" fill="#d9a13b"/>
+                    <rect x="77" y="430" width="8" height="34" fill="#fdf6e7"/>
+                    <rect x="57" y="421" width="48" height="9" rx="3" fill="#f0b954"/>
+                    <rect x="77" y="421" width="8" height="9" fill="#ffffff"/>
+                    <path d="M81 421 C74 409, 66 415, 78 421 M81 421 C88 409, 96 415, 84 421" fill="#fdf6e7"/>
+                    <circle cx="98" cy="430" r="9" fill="#0f172a" stroke="#f5d07a" stroke-width="1.5"/>
+                    <text x="98" y="434" text-anchor="middle" fill="#ffe8a3" font-size="10" font-weight="bold">5</text>
+                </g>
+            </svg>
+        </div>
+    </main>
+
+    <!-- Footer sutil -->
+    <footer class="relative z-10 w-full text-center py-3 px-4 text-[11px] text-amber-100/50">
+        Hecho con todo mi amor para ti • Navidad 2026
+    </footer>
+
+    <!-- MODAL DE BLOQUEO POR FECHA -->
+    <div id="lockedModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="modal-card w-full max-w-sm rounded-3xl p-6 text-center relative">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-400/15 border border-amber-300/30 flex items-center justify-center text-3xl">
+                🎁
+            </div>
+            <h2 class="font-script text-3xl text-amber-200 mb-2">Eyy, todavia no es momento...</h2>
+            <p class="text-sm text-slate-200/90 leading-relaxed mb-4">
+                Estos regalitos están solo para el 25 amor, sé paciente amor.
+            </p>
+            <div id="lockedCountdownText" class="text-xs font-serif-elegant text-amber-300 bg-slate-950/60 rounded-xl py-2.5 px-3 border border-amber-300/20 mb-5">
+                Faltan 00d 00h 00m 00s
+            </div>
+            <button onclick="closeModal('lockedModal')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-semibold text-sm hover:brightness-110 transition cursor-pointer">
+                Esperaré con ilusión ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL PARA ABRIR REGALO Y MOSTRAR SORPRESA -->
+    <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 modal-backdrop overflow-y-auto">
+        <div class="modal-card w-full max-w-lg rounded-3xl p-5 sm:p-7 text-center relative my-auto max-h-[92vh] overflow-y-auto">
+            <!-- Botón Cerrar -->
+            <button onclick="closeGiftModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center text-lg transition cursor-pointer z-20" aria-label="Cerrar">
+                &times;
+            </button>
+
+            <!-- Paso 1: Caja cerrada esperando a abrirse -->
+            <div id="giftUnboxStage" class="py-4">
+                <p id="giftModalBadge" class="text-[11px] uppercase tracking-[0.25em] text-amber-300/90 mb-1">Regalo #1</p>
+                <h2 id="giftModalTitle" class="font-script text-4xl text-amber-100 mb-6">¡Tienes una sorpresa!</h2>
+
+                <div id="bigGiftBox" class="relative w-44 h-44 mx-auto mb-7 cursor-pointer animate-gift-idle" onclick="openGiftAnimation()">
+                    <!-- Base de la caja -->
+                    <div class="gift-base absolute bottom-0 left-3 right-3 h-28 rounded-xl shadow-2xl overflow-hidden flex items-center justify-center" id="bigGiftBase" style="background:#b8293d;">
+                        <div class="w-7 h-full bg-amber-300/95"></div>
+                    </div>
+                    <!-- Tapa de la caja -->
+                    <div class="gift-lid absolute top-5 left-0 right-0 h-10 rounded-lg shadow-xl flex items-center justify-center" id="bigGiftLid" style="background:#d1364c;">
+                        <div class="w-7 h-full bg-amber-200"></div>
+                        <!-- Moño -->
+                        <div class="absolute -top-6 flex gap-1">
+                            <div class="w-9 h-7 rounded-full border-4 border-amber-300 -rotate-12 bg-amber-200/30"></div>
+                            <div class="w-9 h-7 rounded-full border-4 border-amber-300 rotate-12 bg-amber-200/30"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="openGiftBtn" onclick="openGiftAnimation()" class="px-8 py-3 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-slate-950 font-semibold text-sm shadow-[0_0_25px_rgba(245,208,122,0.5)] hover:scale-105 active:scale-95 transition cursor-pointer">
+                    ¡Ábrelo! 🎀
+                </button>
+            </div>
+
+            <!-- Paso 2: Contenido de la sorpresa -->
+            <div id="giftRevealStage" class="hidden pt-2 pb-1">
+                <!-- Aquí se inyecta dinámicamente cada uno de los 5 regalos -->
+                <div id="giftRevealContent"></div>
+                <button onclick="closeGiftModal()" class="mt-6 px-6 py-2 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 text-xs uppercase tracking-widest border border-amber-200/25 transition cursor-pointer">
+                    Volver al árbol 🎄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         *  ZONA DE PERSONALIZACIÓN FÁCIL (Edita aquí los textos, nombre y fecha)
+         * =========================================================================
+         */
+        const CONFIG = {
+            // Nombre de tu novia (aparece en los fuegos artificiales y la carta)
+            NOMBRE_NOVIA: "Elena💕",
+
+            // Fecha exacta de desbloqueo: 25 de diciembre de 2026 a las 00:00:00 (hora local)
+            FECHA_DESBLOQUEO: "2026-12-25T00:00:00",
+
+            // Mensaje que acompaña al Ramo de Lirios (Regalo 1)
+            MENSAJE_LIRIOS: "Un ramo de Lirios para mi delirio, para la que siempre esta para mi, para mi amor eterno y mi alegria sin fin.",
+
+            // Contenido de la Carta Interactiva (Regalo 2)
+            CARTA: {
+                saludo: "Mi Lunita hermosa,",
+                parrafos: [
+                    "Hoy es nuestra primera navidad, y la verdad no me esperaba llegar hasta aqui contigo, yo juraria que tu me ibas a abandonar a mitad del camino JDSKJD, que bueno que fue ais la verdad.",
+                    "Quiero decirte que siempre eres mi paz, aquella persona que me da tranquilidad en mis peores momentos y la verdad te lo agradezco amor, siempre te lo voy a repetir, para mi eres la mejor, y no lo dige por exagerar ni nada, sino que para mi tu simplemente eres perfecta.",
+                    "De verdad deseo que en esta navidad la pases muy bonito, que estes llena de energias y alegrias, y no te quedes hasta tan tarde amor, aunque no estemos juntitos este regalito es mi forma de acercarme a ti, buenp simplmente todo se resume en algo, que te amor, y siempre lo hare porque que me durmiera en tu hombro aquel dia no fue casualidad, fue el destino. "
+                ],
+                despedida: "Con todo my Love, para ti mi amor,",
+                firma: "Tu noviecito que te ama💕"
+            },
+
+            // Cupones de Amor (Regalo 4)
+            CUPONES: [
+                { titulo: "Una fotico", desc: "Como tu quieras, tampoco tan grosero amorsh.", icono: "📷" },
+                { titulo: "Llamada", desc: "En casi cualquier momento, que no este tan tan ocupado.", icono: "📞" },
+                { titulo: "Algo para ti", desc: "Un regalito que quieras snacks, dulces, algun peluche, etc.", icono: "🍬" }
+            ],
+
+            // Promesa para el 2027 (Regalo 5)
+            PROMESA_2027: "En este año que viene, te prometo seguir eligiendote ante todo en este mundo, a amarte y a no presionarte sobre nada, tambien a protegerte y arespetarte, y sobre todo, te prometo que siempre estaré a tu lado."
+        };
+
+        /**
+         * Datos visuales de los 5 regalos
+         */
+        const GIFTS_META = {
+            1: { title: "Un ramo para ti", base: "#b8293d", lid: "#d1364c" },
+            2: { title: "Una carta especial", base: "#f3e5cc", lid: "#fff5e4" },
+            3: { title: "Míralo en el cielo", base: "#1e3a8a", lid: "#2952b8" },
+            4: { title: "Cupones con amor", base: "#db5c78", lid: "#ec728d" },
+            5: { title: "Nuestra estrella", base: "#c9922e", lid: "#eab349" }
+        };
+
+        let previewMode = false;
+        let currentGiftId = null;
+        let fireworksAnimId = null;
+
+        // =========================================================================
+        //  1. NIEVE EN CANVAS Y ESTRELLAS DE FONDO
+        // =========================================================================
+        function initSnow() {
+            const canvas = document.getElementById("snowCanvas");
+            const ctx = canvas.getContext("2d");
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener("resize", () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const flakes = Array.from({ length: 85 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2.6 + 0.8,
+                speedY: Math.random() * 0.9 + 0.35,
+                speedX: Math.random() * 0.5 - 0.25,
+                alpha: Math.random() * 0.65 + 0.25
+            }));
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                for (const f of flakes) {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+                    ctx.fill();
+
+                    f.y += f.speedY;
+                    f.x += f.speedX + Math.sin(f.y * 0.01) * 0.15;
+
+                    if (f.y > height + 5) {
+                        f.y = -5;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + 5) f.x = -5;
+                    if (f.x < -5) f.x = width + 5;
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function initStars() {
+            const container = document.getElementById("starsContainer");
+            for (let i = 0; i < 42; i++) {
+                const s = document.createElement("div");
+                const size = Math.random() * 2.5 + 1;
+                s.className = "star-twinkle absolute rounded-full bg-amber-100";
+                s.style.width = `${size}px`;
+                s.style.height = `${size}px`;
+                s.style.left = `${Math.random() * 100}%`;
+                s.style.top = `${Math.random() * 68}%`;
+                s.style.setProperty("--dur", `${(Math.random() * 3 + 1.8).toFixed(1)}s`);
+                s.style.animationDelay = `${Math.random() * 3}s`;
+                container.appendChild(s);
+            }
+        }
+
+        // =========================================================================
+        //  2. ANIMACIÓN PROGRESIVA DEL ÁRBOL Y APARICIÓN DE REGALOS
+        // =========================================================================
+        function buildTreeLights() {
+            const group = document.getElementById("treeLightsGroup");
+            const colors = ["#ffe8a3", "#ff6b6b", "#7dd3fc", "#f9a8d4", "#fef08a"];
+            const coords = [
+                [150, 388], [185, 396], [225, 394], [265, 382], [305, 372], [118, 372],
+                [140, 315], [178, 326], [218, 322], [258, 314], [292, 300],
+                [158, 245], [195, 252], [235, 242], [268, 232],
+                [178, 175], [212, 180], [242, 168],
+                [196, 130], [224, 128]
+            ];
+
+            coords.forEach(([x, y], idx) => {
+                const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                c.setAttribute("cx", x);
+                c.setAttribute("cy", y);
+                c.setAttribute("r", "4.5");
+                c.setAttribute("fill", colors[idx % colors.length]);
+                c.classList.add("tree-light");
+                c.style.setProperty("--glow-dur", `${(1.4 + (idx % 3) * 0.5).toFixed(1)}s`);
+                c.style.setProperty("--glow-delay", `${(idx * 0.15).toFixed(2)}s`);
+                c.style.filter = `drop-shadow(0 0 6px ${colors[idx % colors.length]})`;
+                group.appendChild(c);
+            });
+        }
+
+        function animateTreeSequence() {
+            const steps = [
+                { id: "tree-snow-base", delay: 200 },
+                { id: "tree-snow-mid", delay: 350 },
+                { id: "tree-trunk", delay: 500 },
+                { id: "tree-layer-1", delay: 900 },
+                { id: "tree-layer-2", delay: 1350 },
+                { id: "tree-layer-3", delay: 1800 },
+                { id: "tree-layer-4", delay: 2250 },
+                { id: "garland-1", delay: 2700 },
+                { id: "garland-2", delay: 2850 },
+                { id: "garland-3", delay: 3000 },
+                { id: "garland-4", delay: 3150 },
+                { id: "tree-star", delay: 3750 }
+            ];
+
+            steps.forEach(step => {
+                setTimeout(() => {
+                    const el = document.getElementById(step.id);
+                    if (el) el.classList.add("show");
+                }, step.delay);
+            });
+
+            // Encender luces suavemente
+            setTimeout(() => {
+                const lights = document.querySelectorAll(".tree-light");
+                lights.forEach((l, i) => {
+                    setTimeout(() => l.classList.add("show"), i * 65);
+                });
+            }, 3100);
+
+            // Aparecen los 5 regalos poco a poco
+            const giftIds = ["gift-node-1", "gift-node-2", "gift-node-3", "gift-node-4", "gift-node-5"];
+            setTimeout(() => {
+                giftIds.forEach((id, i) => {
+                    setTimeout(() => {
+                        const g = document.getElementById(id);
+                        if (g) g.classList.add("show");
+                    }, i * 320);
+                });
+            }, 4350);
+        }
+
+        // =========================================================================
+        //  3. CUENTA REGRESIVA Y BLOQUEO POR FECHA
+        // =========================================================================
+        function isUnlocked() {
+            if (previewMode) return true;
+            const target = new Date(CONFIG.FECHA_DESBLOQUEO).getTime();
+            return Date.now() >= target;
+        }
+
+        function updateCountdown() {
+            const target = new Date(CONFIG.FECHA_DESBLOQUEO).getTime();
+            const diff = target - Date.now();
+
+            const dEl = document.getElementById("cdDays");
+            const hEl = document.getElementById("cdHours");
+            const mEl = document.getElementById("cdMinutes");
+            const sEl = document.getElementById("cdSeconds");
+            const lockedTxt = document.getElementById("lockedCountdownText");
+            const subtitle = document.getElementById("statusSubtitle");
+
+            if (diff <= 0) {
+                dEl.textContent = "00";
+                hEl.textContent = "00";
+                mEl.textContent = "00";
+                sEl.textContent = "00";
+                subtitle.textContent = "¡Feliz Navidad! Toca cada regalo para abrir tu sorpresa ✨";
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            const pad = n => String(n).padStart(2, "0");
+            dEl.textContent = pad(days);
+            hEl.textContent = pad(hours);
+            mEl.textContent = pad(mins);
+            sEl.textContent = pad(secs);
+
+            if (lockedTxt) {
+                lockedTxt.textContent = `Faltan ${pad(days)}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
+            }
+        }
+
+
+        // =========================================================================
+        //  4. INTERACCIÓN CON LOS REGALOS Y MODALES
+        // =========================================================================
+        function setupGiftClicks() {
+            document.querySelectorAll(".gift-node").forEach(node => {
+                node.addEventListener("click", () => {
+                    const id = Number(node.getAttribute("data-gift-id"));
+                    if (!isUnlocked()) {
+                        openModal("lockedModal");
+                        return;
+                    }
+                    showGiftModal(id);
+                });
+            });
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function showGiftModal(id) {
+            currentGiftId = id;
+            const meta = GIFTS_META[id];
+            document.getElementById("giftModalBadge").textContent = `Regalo #${id}`;
+            document.getElementById("giftModalTitle").textContent = meta.title;
+
+            // Resetear caja grande
+            const box = document.getElementById("bigGiftBox");
+            box.classList.remove("gift-box-opening", "animate-gift-shake");
+            box.classList.add("animate-gift-idle");
+            document.getElementById("bigGiftBase").style.background = meta.base;
+            document.getElementById("bigGiftLid").style.background = meta.lid;
+
+            // Mostrar paso 1 y ocultar paso 2
+            document.getElementById("giftUnboxStage").classList.remove("hidden");
+            document.getElementById("giftRevealStage").classList.add("hidden");
+            document.getElementById("openGiftBtn").disabled = false;
+
+            openModal("giftModal");
+        }
+
+        function closeGiftModal() {
+            if (fireworksAnimId) {
+                cancelAnimationFrame(fireworksAnimId);
+                fireworksAnimId = null;
+            }
+            closeModal("giftModal");
+        }
+
+        function openGiftAnimation() {
+            const btn = document.getElementById("openGiftBtn");
+            if (btn.disabled) return;
+            btn.disabled = true;
+
+            const box = document.getElementById("bigGiftBox");
+            box.classList.remove("animate-gift-idle");
+            box.classList.add("animate-gift-shake");
+
+            setTimeout(() => {
+                box.classList.remove("animate-gift-shake");
+                box.classList.add("gift-box-opening");
+
+                // Marcar en el árbol como abierto
+                const node = document.getElementById(`gift-node-${currentGiftId}`);
+                if (node) node.classList.add("opened");
+
+                setTimeout(() => {
+                    document.getElementById("giftUnboxStage").classList.add("hidden");
+                    document.getElementById("giftRevealStage").classList.remove("hidden");
+                    renderGiftContent(currentGiftId);
+                }, 700);
+            }, 650);
+        }
+
+        // =========================================================================
+        //  5. RENDERIZADO DE CADA UNO DE LOS 5 REGALITOS SORPRESA
+        // =========================================================================
+        function renderGiftContent(id) {
+            const container = document.getElementById("giftRevealContent");
+
+            if (id === 1) {
+                // Regalo 1: Ramo de Lirios
+                container.innerHTML = `
+                    <h3 class="font-script text-4xl text-amber-200 mb-2">Un ramo de lirios para ti</h3>
+                    <div class="lily-sway w-full max-w-[260px] mx-auto my-2">
+                        <svg viewBox="0 0 260 260" class="w-full h-auto drop-shadow-[0_10px_24px_rgba(0,0,0,0.4)]">
+                            <!-- Tallos y hojas -->
+                            <path d="M130 235 Q128 165 92 98" stroke="#2d7a53" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <path d="M130 235 Q132 165 130 78" stroke="#348f60" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                            <path d="M130 235 Q138 165 172 102" stroke="#2d7a53" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <path d="M126 195 Q80 165 65 128 Q105 142 128 188 Z" fill="#2b7550"/>
+                            <path d="M134 195 Q182 165 198 130 Q158 144 132 188 Z" fill="#236142"/>
+                            <path d="M128 215 Q92 200 76 172 Q108 178 130 212 Z" fill="#3b9c69"/>
+                            <path d="M132 215 Q168 200 184 174 Q154 180 130 212 Z" fill="#3b9c69"/>
+                            <!-- Lirio Izquierdo (Rosado) -->
+                            <g transform="translate(88, 92) rotate(-22)">
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#fbcfe8"/>
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#f9a8d4" transform="rotate(60)"/>
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#fbcfe8" transform="rotate(120)"/>
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#f9a8d4" transform="rotate(180)"/>
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#fbcfe8" transform="rotate(240)"/>
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#f9a8d4" transform="rotate(300)"/>
+                                <circle cx="0" cy="0" r="6" fill="#f59e0b"/>
+                            </g>
+                            <!-- Lirio Derecho (Rosado claro) -->
+                            <g transform="translate(174, 96) rotate(22)">
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#fdf2f8"/>
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#f9a8d4" transform="rotate(60)"/>
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#fdf2f8" transform="rotate(120)"/>
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#f9a8d4" transform="rotate(180)"/>
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#fdf2f8" transform="rotate(240)"/>
+                                <ellipse cx="0" cy="-22" rx="11" ry="26" fill="#f9a8d4" transform="rotate(300)"/>
+                                <circle cx="0" cy="0" r="6" fill="#f59e0b"/>
+                            </g>
+                            <!-- Lirio Central (Blanco luminoso) -->
+                            <g transform="translate(130, 74)">
+                                <ellipse cx="0" cy="-26" rx="12" ry="30" fill="#ffffff"/>
+                                <ellipse cx="0" cy="-26" rx="12" ry="30" fill="#fce7f3" transform="rotate(60)"/>
+                                <ellipse cx="0" cy="-26" rx="12" ry="30" fill="#ffffff" transform="rotate(120)"/>
+                                <ellipse cx="0" cy="-26" rx="12" ry="30" fill="#fce7f3" transform="rotate(180)"/>
+                                <ellipse cx="0" cy="-26" rx="12" ry="30" fill="#ffffff" transform="rotate(240)"/>
+                                <ellipse cx="0" cy="-26" rx="12" ry="30" fill="#fce7f3" transform="rotate(300)"/>
+                                <circle cx="0" cy="0" r="7" fill="#fbbf24"/>
+                                <circle cx="-4" cy="-6" r="2" fill="#92400e"/>
+                                <circle cx="4" cy="-6" r="2" fill="#92400e"/>
+                                <circle cx="0" cy="-10" r="2" fill="#92400e"/>
+                            </g>
+                            <!-- Papel kraft romántico y lazo -->
+                            <path d="M98 188 L162 188 L145 245 L115 245 Z" fill="#d6b88e" opacity="0.92"/>
+                            <path d="M108 198 L152 198" stroke="#b8293d" stroke-width="7" stroke-linecap="round"/>
+                            <path d="M130 198 C114 184, 106 202, 126 202 M130 198 C146 184, 154 202, 134 202" fill="#d1364c"/>
+                        </svg>
+                    </div>
+                    <p class="text-sm text-amber-50/90 leading-relaxed max-w-sm mx-auto mt-2">
+                        ${CONFIG.MENSAJE_LIRIOS}
+                    </p>
+                `;
+            } else if (id === 2) {
+                // Regalo 2: Carta Interactiva
+                const parrafosHtml = CONFIG.CARTA.parrafos.map(p => `<p class="mb-3 leading-relaxed">${p}</p>`).join("");
+                container.innerHTML = `
+                    <h3 class="font-script text-4xl text-amber-200 mb-3">Toca el sobre para abrirlo</h3>
+                    <div id="envelopeArea" class="envelope-wrapper py-4">
+                        <div id="magicEnvelope" class="envelope" onclick="openEnvelope()">
+                            <div class="envelope-flap"></div>
+                            <div class="envelope-front"></div>
+                            <div class="envelope-seal">
+                                <span class="text-white text-lg">❤</span>
+                            </div>
+                        </div>
+                        <p id="envelopeHint" class="text-xs text-amber-200/75 mt-3">Haz clic en el sello de corazón</p>
+                    </div>
+                    <div id="letterContentBox" class="letter-paper hidden opacity-0 translate-y-4 bg-[#fdf6e7] text-slate-800 rounded-2xl p-5 sm:p-6 text-left shadow-2xl border-2 border-amber-300/60 mt-2">
+                        <p class="font-script text-3xl text-rose-800 mb-3">${CONFIG.CARTA.saludo}</p>
+                        <div class="text-sm text-slate-700 font-light">
+                            ${parrafosHtml}
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-amber-900/15 text-right">
+                            <p class="text-xs text-slate-600">${CONFIG.CARTA.despedida}</p>
+                            <p class="font-script text-2xl text-rose-700">${CONFIG.CARTA.firma}</p>
+                        </div>
+                    </div>
+                `;
+            } else if (id === 3) {
+                // Regalo 3: Fuegos artificiales con su nombre y Feliz Navidad
+                container.innerHTML = `<div style="text-align:center; color:#fff;">
+    <canvas id="fireworksCanvas" width="420" height="360" style="display:block; width:100%; max-width:420px; margin:0 auto; border-radius:16px; background:#070b18; cursor:pointer;"></canvas>
+    <p style="margin-top:10px; font-size:14px; opacity:0.85;">
+      Toca el cielo para lanzar otro destello ✨
+    </p>
+  </div>
+`;
+window.dibujarFuegosNaturales();
+                setTimeout(() => startFireworksShow(), 80);
+            } else if (id === 4) {
+                // Regalo 4: Cupones de Amor
+                const cardsHtml = CONFIG.CUPONES.map((c, idx) => `
+                    <div class="coupon-card rounded-2xl p-4 text-left flex items-center gap-3 cursor-pointer" onclick="this.classList.toggle('redeemed')">
+                        <div class="text-3xl shrink-0">${c.icono}</div>
+                        <div class="flex-1">
+                            <h4 class="font-serif-elegant font-bold text-sm sm:text-base">${c.titulo}</h4>
+                            <p class="text-xs opacity-85 mt-0.5">${c.desc}</p>
+                        </div>
+                        <div class="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 rounded-full bg-amber-900/10 border border-current shrink-0">
+                            Vale #${idx + 1}
+                        </div>
+                    </div>
+                `).join("");
+                container.innerHTML = `
+                    <h3 class="font-script text-4xl text-amber-200 mb-1">Cupones de Amor</h3>
+                    <p class="text-xs text-amber-100/75 mb-4">Toca cualquiera para marcarlo como canjeado cuando quieras 💛</p>
+                    <div class="space-y-3">${cardsHtml}</div>
+                `;
+            } else if (id === 5) {
+                // Regalo 5: Constelación en forma de corazón y promesa 2027
+                container.innerHTML = `
+                    <h3 class="font-script text-4xl text-amber-200 mb-2">Nuestra promesa 2027</h3>
+                    <div class="w-48 h-44 mx-auto my-2">
+                        <svg viewBox="0 0 200 180" class="w-full h-full">
+                            <path d="M100 155 L42 96 L32 58 L62 32 L100 62 L138 32 L168 58 L158 96 Z" fill="none" stroke="rgba(245,208,122,0.5)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                            <circle cx="100" cy="155" r="4" fill="#ffe8a3" class="star-twinkle"/>
+                            <circle cx="42" cy="96" r="3.5" fill="#ffe8a3" class="star-twinkle"/>
+                            <circle cx="32" cy="58" r="4" fill="#fff5cc" class="star-twinkle"/>
+                            <circle cx="62" cy="32" r="3.5" fill="#ffe8a3" class="star-twinkle"/>
+                            <circle cx="100" cy="62" r="4.5" fill="#fff5cc" class="star-twinkle"/>
+                            <circle cx="138" cy="32" r="3.5" fill="#ffe8a3" class="star-twinkle"/>
+                            <circle cx="168" cy="58" r="4" fill="#fff5cc" class="star-twinkle"/>
+                            <circle cx="158" cy="96" r="3.5" fill="#ffe8a3" class="star-twinkle"/>
+                            <text x="100" y="106" text-anchor="middle" fill="#ffe8a3" font-family="Great Vibes, cursive" font-size="28">2027</text>
+                        </svg>
+                    </div>
+                    <p class="text-sm text-amber-50/90 leading-relaxed max-w-sm mx-auto mt-1">
+                        ${CONFIG.PROMESA_2027}
+                    </p>
+                `;
+            }
+        }
+
+        // Abrir el sobre interactivo
+        function openEnvelope() {
+            const env = document.getElementById("magicEnvelope");
+            const area = document.getElementById("envelopeArea");
+            const letter = document.getElementById("letterContentBox");
+            if (!env || env.classList.contains("open")) return;
+
+            env.classList.add("open");
+            setTimeout(() => {
+                area.classList.add("hidden");
+                letter.classList.remove("hidden");
+                requestAnimationFrame(() => {
+                    letter.classList.remove("opacity-0", "translate-y-4");
+                });
+            }, 650);
+        }
+
+        // =========================================================================
+        //  6. FUEGOS ARTIFICIALES EN CANVAS CON TEXTO "¡Feliz Navidad, [Nombre]!"
+        // =========================================================================
+        
+        // =========================================================================
+        //  INICIALIZACIÓN
+        // =========================================================================
+        window.onload = function () {
+            initSnow();
+            initStars();
+            buildTreeLights();
+            animateTreeSequence();
+            setupGiftClicks();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        };
+        window.dibujarFuegosNaturales = function (canvasId = 'fireworksCanvas') {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Cambia 'TU NOMBRE' por el nombre de ella
+  const mensajes = ['FELIZ NAVIDAD', 'MI AMOR', 'TE AMO💕'];
+  let msgIdx = 0;
+
+  const paletas = [
+    ['#ffe7a0', '#ffbe6b', '#ff8c61', '#fff8e1'],
+    ['#ffd1e8', '#ff77b7', '#ff3b8d', '#fff0f7'],
+    ['#c2f5ff', '#7ce8ff', '#a8b5ff', '#ffffff']
+  ];
+
+  let rockets = [];
+  let sparks = [];
+
+  // Convierte texto o corazón en coordenadas bien distribuidas
+  function muestrearTexto(texto) {
+    const off = document.createElement('canvas');
+    off.width = W;
+    off.height = 140;
+    const octx = off.getContext('2d');
+    octx.fillStyle = '#fff';
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+
+    if (texto === '💕') {
+      octx.font = 'bold 92px sans-serif';
+      octx.fillText('💕', W / 2, 72);
+    } else {
+      const size = texto.length > 10 ? 38 : 46;
+      octx.font = `bold ${size}px Georgia, serif`;
+      octx.fillText(texto, W / 2, 70);
+    }
+
+    const img = octx.getImageData(0, 0, W, off.height).data;
+    const pts = [];
+    const paso = 4; // Más bajo = más denso y legible
+    for (let y = 0; y < off.height; y += paso) {
+      for (let x = 0; x < W; x += paso) {
+        if (img[(y * W + x) * 4 + 3] > 150) {
+          pts.push({
+            x: x + (Math.random() - 0.5) * 1.4,
+            y: y + 70 + (Math.random() - 0.5) * 1.4
+          });
+        }
+      }
+    }
+    return pts;
+  }
+
+  function lanzarCohete(tx = W * (0.28 + Math.random() * 0.44), ty = H * (0.26 + Math.random() * 0.14), esTexto = true) {
+    rockets.push({
+      x: W * (0.35 + Math.random() * 0.3),
+      y: H + 8,
+      vx: (tx - W / 2) * 0.018 + (Math.random() - 0.5) * 0.4,
+      vy: -6.2 - Math.random() * 1.2,
+      ty,
+      esTexto,
+      paleta: paletas[Math.floor(Math.random() * paletas.length)],
+      trail: []
+    });
+  }
+
+  function explotar(x, y, paleta, esTexto) {
+if (esTexto && !textoActivo) {
+  sparks = sparks.filter(s => !s.esTextoSpark);
+  textoActivo = true;
+  const texto = mensajes[msgIdx % mensajes.length];
+  msgIdx++;
+  const puntos = muestrearTexto(texto);
+
+  puntos.forEach(p => {
+    // ...
+  });
+
+      puntos.forEach(p => {
+        sparks.push({
+          x,
+          y,
+          tx: p.x,
+          ty: p.y,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: (Math.random() - 0.5) * 2.2,
+          color: paleta[Math.floor(Math.random() * paleta.length)],
+          alpha: 1,
+          decay: 0.0045 + Math.random() * 0.0035,
+          size: 1.3 + Math.random() * 1.2,
+          age: 0,
+          formar: true,
+          phase: Math.random() * Math.PI * 2
+        });
+      });
+
+      // Halo suave alrededor de la explosión para realismo
+      for (let i = 0; i < 45; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 3.8;
+        sparks.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          color: paleta[0],
+          alpha: 0.9,
+          decay: 0.016 + Math.random() * 0.01,
+          size: 1.0 + Math.random() * 1.1,
+          age: 0,
+          formar: false,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    } else {
+      // Explosión clásica tipo crisantemo
+      for (let i = 0; i < 90; i++) {
+        const ang = (i / 90) * Math.PI * 2 + (Math.random() - 0.5) * 0.1;
+        const spd = 1.8 + Math.random() * 3.2;
+        sparks.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          color: paleta[Math.floor(Math.random() * paleta.length)],
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.008,
+          size: 1.2 + Math.random() * 1.3,
+          age: 0,
+          formar: false,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+  }
+
+canvas.onclick = (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (W / rect.width);
+  const my = (e.clientY - rect.top) * (H / rect.height);
+  lanzarCohete(mx, Math.min(my, H * 0.55), false);
+};
+
+  rockets = [];
+sparks = [];
+msgIdx = 0;
+textoActivo = false;
+let ultimoAuto = performance.now();
+lanzarCohete(W / 2, H * 0.34, true);
+
+  function frame(now) {
+    if (!document.getElementById(canvasId)) return;
+
+    // Estela oscura en vez de clearRect total para que se vea fluido y natural
+    ctx.fillStyle = 'rgba(7, 11, 24, 0.22)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Lanzamiento automático tranquilo cada ~4.2 segundos
+    textoActivo = sparks.some(s => s.esTextoSpark && s.alpha > 0.05);
+
+if (now - ultimoAuto > 5500) {
+  ultimoAuto = now;
+  lanzarCohete(W / 2, H * 0.32, !textoActivo);
+      if (Math.random() > 0.35) {
+        setTimeout(() => {
+          if (document.getElementById(canvasId)) lanzarCohete(undefined, undefined, false);
+        }, 700);
+      }
+    }
+
+    // Cohetes subiendo
+    rockets = rockets.filter(r => {
+      r.trail.push({ x: r.x, y: r.y });
+      if (r.trail.length > 8) r.trail.shift();
+
+      r.x += r.vx;
+      r.y += r.vy;
+      r.vy += 0.04;
+
+      r.trail.forEach((p, idx) => {
+        ctx.fillStyle = `rgba(255, 232, 180, ${(idx / r.trail.length) * 0.6})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (r.y <= r.ty || r.vy >= 0) {
+        explotar(r.x, r.y, r.paleta, r.esTexto);
+        return false;
+      }
+      return true;
+    });
+
+    // Chispas y formación orgánica
+    sparks = sparks.filter(s => {
+      s.age++;
+      if (s.formar) {
+        if (s.age < 130) {
+          // Atracción elástica suave hacia su letra/forma
+          const dx = s.tx - s.x;
+          const dy = s.ty - s.y;
+          s.vx = s.vx * 0.84 + dx * 0.085;
+          s.vy = s.vy * 0.84 + dy * 0.085;
+          s.x += s.vx;
+          s.y += s.vy;
+        } else {
+          // Luego cae suavemente por gravedad como ceniza dorada
+          s.vx *= 0.96;
+          s.vy = s.vy * 0.96 + 0.025;
+          s.x += s.vx;
+          s.y += s.vy;
+          s.alpha -= s.decay * 1.6;
+        }
+      } else {
+        s.vx *= 0.965;
+        s.vy = s.vy * 0.965 + 0.045;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.alpha -= s.decay;
+      }
+
+      if (s.alpha <= 0.02) return false;
+
+      const twinkle = 0.72 + 0.28 * Math.sin(now * 0.015 + s.phase);
+      ctx.globalAlpha = Math.max(0, s.alpha * twinkle);
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      return true;
+    });
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+};
+    </script>
+</body>
+</html>
